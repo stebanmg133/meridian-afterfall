@@ -39,7 +39,7 @@ const database: Database | undefined = firebaseApp ? getDatabase(firebaseApp) : 
 
 export type GameUser = { uid: string; name: string };
 export type RoomPlayer = { name: string; online: boolean; x: number; y: number; z: number; rotationY: number; shotSeq: number; targetId?: string; targetPlayerId?: string; pickupId?: string; damage?: number; hp?: number; alive?: boolean; score?: number };
-export type RoomState = { hostUid: string; status: 'lobby' | 'playing' | 'finished'; members: Record<string, RoomPlayer>; state?: { wave: number; kills: number; enemies: Record<string, { x: number; z: number; hp: number; alive: boolean }>; pickups?: Record<string, { weapon: 'rifle' | 'pistol' | 'shotgun' | 'precision' | 'smg' | 'burst' | 'carbine' | 'launcher' | 'marksman' | 'longshot'; x: number; z: number; map: 'lumen' | 'forest' | 'glacier' }>; gameMode?: 'coop' | 'forest'; map?: 'lumen' | 'forest' | 'glacier' } };
+export type RoomState = { hostUid: string; status: 'lobby' | 'playing' | 'finished'; members: Record<string, RoomPlayer>; state?: { wave: number; kills: number; enemies: Record<string, { x: number; z: number; hp: number; alive: boolean }>; pickups?: Record<string, { weapon: 'rifle' | 'pistol' | 'shotgun' | 'precision' | 'smg' | 'burst' | 'carbine' | 'launcher' | 'marksman' | 'longshot' | 'lmg' | 'revolver'; x: number; z: number; map: 'lumen' | 'forest' | 'glacier' }>; gameMode?: 'coop' | 'forest'; map?: 'lumen' | 'forest' | 'glacier' } };
 
 function requireAuth() {
   if (!auth) throw new Error('FIREBASE_NOT_CONFIGURED');
