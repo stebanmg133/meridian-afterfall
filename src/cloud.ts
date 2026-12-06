@@ -38,8 +38,8 @@ if (auth && env.DEV && env.VITE_FIREBASE_AUTH_EMULATOR_URL) connectAuthEmulator(
 const database: Database | undefined = firebaseApp ? getDatabase(firebaseApp) : undefined;
 
 export type GameUser = { uid: string; name: string };
-export type RoomPlayer = { name: string; online: boolean; x: number; y: number; z: number; rotationY: number; shotSeq: number; targetId?: string; damage?: number };
-export type RoomState = { hostUid: string; status: 'lobby' | 'playing' | 'finished'; members: Record<string, RoomPlayer>; state?: { wave: number; kills: number; enemies: Record<string, { x: number; z: number; hp: number; alive: boolean }> } };
+export type RoomPlayer = { name: string; online: boolean; x: number; y: number; z: number; rotationY: number; shotSeq: number; targetId?: string; targetPlayerId?: string; pickupId?: string; damage?: number; hp?: number; alive?: boolean; score?: number };
+export type RoomState = { hostUid: string; status: 'lobby' | 'playing' | 'finished'; members: Record<string, RoomPlayer>; state?: { wave: number; kills: number; enemies: Record<string, { x: number; z: number; hp: number; alive: boolean }>; pickups?: Record<string, { weapon: 'rifle' | 'pistol' | 'shotgun' | 'precision' | 'smg' | 'burst' | 'carbine' | 'launcher' | 'marksman' | 'longshot'; x: number; z: number; map: 'lumen' | 'forest' | 'glacier' }>; gameMode?: 'coop' | 'forest'; map?: 'lumen' | 'forest' | 'glacier' } };
 
 function requireAuth() {
   if (!auth) throw new Error('FIREBASE_NOT_CONFIGURED');
@@ -79,13 +79,13 @@ function makeRoomCode() {
   return [...bytes].map((byte) => alphabet[byte % alphabet.length]).join('');
 }
 
-export async function createRoom(uid: string, name: string) {
+export async function createRoom(uid: string, name: string, gameMode: 'coop' | 'forest' = 'coop', map: 'lumen' | 'forest' | 'glacier' = 'lumen') {
   const db = requireDatabase();
   const code = makeRoomCode();
   await set(ref(db, `rooms/${code}/hostUid`), uid);
   await set(ref(db, `rooms/${code}/status`), 'lobby');
-  await set(ref(db, `rooms/${code}/members/${uid}`), { name, online: true, x: 0, y: 1.72, z: -37, rotationY: 0, shotSeq: 0 } satisfies RoomPlayer);
-  await set(ref(db, `rooms/${code}/state`), { wave: 1, kills: 0, enemies: {} });
+  await set(ref(db, `rooms/${code}/members/${uid}`), { name, online: true, x: 0, y: 1.72, z: -37, rotationY: 0, shotSeq: 0, hp: 100, alive: true, score: 0 } satisfies RoomPlayer);
+  await set(ref(db, `rooms/${code}/state`), { wave: 1, kills: 0, enemies: {}, gameMode, map });
   await onDisconnect(ref(db, `rooms/${code}/members/${uid}/online`)).set(false);
   return code;
 }
@@ -107,6 +107,9 @@ export async function joinRoom(codeValue: string, uid: string, name: string) {
     z: -37,
     rotationY: 0,
     shotSeq: 0,
+    hp: 100,
+    alive: true,
+    score: 0,
   } satisfies RoomPlayer);
   await onDisconnect(ref(db, `rooms/${code}/members/${uid}/online`)).set(false);
   return code;
