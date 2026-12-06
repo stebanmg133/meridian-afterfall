@@ -18,6 +18,7 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
 import { SSAO2RenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssao2RenderingPipeline';
+import '@babylonjs/core/Rendering/prePassRendererSceneComponent';
 import '@babylonjs/core/Shaders/bloomMerge.fragment';
 import '@babylonjs/core/Shaders/extractHighlights.fragment';
 import '@babylonjs/core/Shaders/fxaa.fragment';
