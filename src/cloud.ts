@@ -39,7 +39,7 @@ const database: Database | undefined = firebaseApp ? getDatabase(firebaseApp) : 
 
 export type GameUser = { uid: string; name: string };
 export type RoomPlayer = { name: string; online: boolean; x: number; y: number; z: number; rotationY: number; shotSeq: number; targetId?: string; targetPlayerId?: string; pickupId?: string; damage?: number; hp?: number; alive?: boolean; score?: number };
-export type RoomState = { hostUid: string; status: 'lobby' | 'playing' | 'finished'; members: Record<string, RoomPlayer>; state?: { wave: number; kills: number; enemies: Record<string, { x: number; z: number; hp: number; alive: boolean }>; pickups?: Record<string, { weapon: 'rifle' | 'pistol' | 'shotgun' | 'precision' | 'smg' | 'burst' | 'carbine' | 'launcher' | 'marksman' | 'longshot' | 'lmg' | 'revolver'; x: number; z: number; map: 'lumen' | 'forest' | 'glacier' }>; gameMode?: 'coop' | 'forest'; map?: 'lumen' | 'forest' | 'glacier' } };
+export type RoomState = { hostUid: string; status: 'lobby' | 'playing' | 'finished'; members: Record<string, RoomPlayer>; state?: { wave: number; kills: number; enemies: Record<string, { x: number; z: number; hp: number; alive: boolean }>; pickups?: Record<string, { weapon: 'rifle' | 'pistol' | 'shotgun' | 'precision' | 'smg' | 'burst' | 'carbine' | 'launcher' | 'marksman' | 'longshot' | 'lmg' | 'revolver'; x: number; z: number; map: 'lumen' | 'forest' | 'glacier' }>; gameMode?: 'coop' | 'forest'; map?: 'lumen' | 'forest' | 'glacier'; engine?: 'godot' } };
 
 function requireAuth() {
   if (!auth) throw new Error('FIREBASE_NOT_CONFIGURED');
@@ -60,6 +60,7 @@ export function watchUser(callback: (user: GameUser | null) => void) {
 }
 
 export async function registerUser(username: string, password: string) {
+  if (password.length < 12) throw Object.assign(new Error('PASSWORD_TOO_SHORT'), { code: 'PASSWORD_TOO_SHORT' });
   const user = await createUserWithEmailAndPassword(requireAuth(), firebaseIdentityForUsername(username), password);
   await updateProfile(user.user, { displayName: username.trim() });
   return user.user;
@@ -98,6 +99,7 @@ export async function joinRoom(codeValue: string, uid: string, name: string) {
   const snapshot = await get(roomRef);
   const room = snapshot.val() as RoomState | null;
   if (!room) throw new Error('ROOM_NOT_FOUND');
+  if (room.state?.engine === 'godot') throw new Error('ROOM_ENGINE_MISMATCH');
   if (room.status !== 'lobby') throw new Error('ROOM_ALREADY_STARTED');
   await update(ref(db, `rooms/${code}/members/${uid}`), {
     name,
@@ -143,11 +145,12 @@ export async function leaveRoom(code: string, uid: string) {
 }
 
 export function authErrorMessage(error: unknown) {
-  const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : String(error);
+  const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : String(error).replace(/^Error:\s*/, '');
   const messages: Record<string, string> = {
     'auth/email-already-in-use': 'Ese nombre de jugador ya tiene una cuenta.',
     'auth/invalid-email': 'El nombre de jugador no es válido.',
-    'auth/weak-password': 'La contraseña debe tener al menos seis caracteres.',
+    'auth/weak-password': 'El servicio rechazó esa contraseña.',
+    PASSWORD_TOO_SHORT: 'Para una cuenta nueva, usa una contraseña de al menos 12 caracteres.',
     'auth/invalid-credential': 'Nombre de jugador o contraseña incorrectos.',
     'auth/network-request-failed': 'No se pudo conectar. Revisa tu conexión.',
     'auth/too-many-requests': 'Hubo demasiados intentos; espera un momento.',
@@ -157,6 +160,7 @@ export function authErrorMessage(error: unknown) {
     USERNAME_INVALID: 'Usa de 3 a 20 letras o números; puedes incluir punto, guion o guion bajo.',
     ROOM_CODE_INVALID: 'El código debe tener ocho letras o números.',
     ROOM_NOT_FOUND: 'No encontré una sala con ese código.',
+    ROOM_ENGINE_MISMATCH: 'Esa sala es de Inkbound Frontier para Godot; usa su enlace para unirte.',
     ROOM_ALREADY_STARTED: 'La partida ya empezó; pide al anfitrión una sala nueva.',
   };
   return messages[code] ?? 'No se pudo completar. Revisa los datos e inténtalo otra vez.';
