@@ -60,7 +60,7 @@ export function watchUser(callback: (user: GameUser | null) => void) {
 }
 
 export async function registerUser(username: string, password: string) {
-  if (password.length < 12) throw Object.assign(new Error('PASSWORD_TOO_SHORT'), { code: 'PASSWORD_TOO_SHORT' });
+  if (password.length < 6) throw Object.assign(new Error('PASSWORD_TOO_SHORT'), { code: 'PASSWORD_TOO_SHORT' });
   const user = await createUserWithEmailAndPassword(requireAuth(), firebaseIdentityForUsername(username), password);
   await updateProfile(user.user, { displayName: username.trim() });
   return user.user;
@@ -150,7 +150,7 @@ export function authErrorMessage(error: unknown) {
     'auth/email-already-in-use': 'Ese nombre de jugador ya tiene una cuenta.',
     'auth/invalid-email': 'El nombre de jugador no es válido.',
     'auth/weak-password': 'El servicio rechazó esa contraseña.',
-    PASSWORD_TOO_SHORT: 'Para una cuenta nueva, usa una contraseña de al menos 12 caracteres.',
+    PASSWORD_TOO_SHORT: 'Para una cuenta nueva, usa una contraseña de al menos 6 caracteres.',
     'auth/invalid-credential': 'Nombre de jugador o contraseña incorrectos.',
     'auth/network-request-failed': 'No se pudo conectar. Revisa tu conexión.',
     'auth/too-many-requests': 'Hubo demasiados intentos; espera un momento.',
