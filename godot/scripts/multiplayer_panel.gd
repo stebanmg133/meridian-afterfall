@@ -71,7 +71,7 @@ func _build_panel() -> void:
 	account_box.add_theme_constant_override("separation", 8)
 	body.add_child(account_box)
 	username_input = _add_input(account_box, "Nombre de jugador", false)
-	password_input = _add_input(account_box, "Contraseña (12 caracteres al crear cuenta)", true)
+	password_input = _add_input(account_box, "Contraseña (8 caracteres al crear cuenta)", true)
 	var auth_row := HBoxContainer.new()
 	account_box.add_child(auth_row)
 	register_button = _add_button(auth_row, "CREAR CUENTA", true)

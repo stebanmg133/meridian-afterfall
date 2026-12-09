@@ -88,8 +88,8 @@ func register(username: String, password: String) -> void:
 	if not _username_is_valid(normalized):
 		_set_notice("Usa un nombre de 3 a 20 letras, números, punto, guion o guion bajo.")
 		return
-	if password.length() < 12:
-		_set_notice("Para cuentas nuevas, usa una contraseña de al menos 12 caracteres.")
+	if password.length() < 8:
+		_set_notice("Para cuentas nuevas, usa una contraseña de al menos 8 caracteres.")
 		return
 	if not _cloud_ready() or _auth_context != "":
 		return
