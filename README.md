@@ -1,8 +1,6 @@
-# Meridian: Afterfall
+# [Juega Meridian: Afterfall](https://stebanmg133.github.io/meridian-afterfall/)
 
 Shooter original en primera persona para navegador, ambientado en un valle montañoso al amanecer. La misión local consiste en abrirse paso hasta una estación de comunicaciones y recuperar su repetidor.
-
-También incluye **Inkbound Frontier**, la aventura FPS de Godot. [Jugar Inkbound Frontier en el navegador](https://stebanmg133.github.io/meridian-afterfall/godot/) · el proyecto editable está en [`godot/`](godot/). La publicación de GitHub Pages genera ambas versiones automáticamente. El cooperativo Godot usa cuentas Firebase y salas con código; las salas Godot y las del juego Babylon se mantienen separadas.
 
 ## Dirección del juego
 
